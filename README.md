@@ -206,7 +206,7 @@ Found a security problem? Please report it privately to [tamyiz.co@gmail.com](ma
       <b>Sahil Naseer</b><br />
       <sub>Co-founder · AI/ML &amp; Build</sub><br /><br />
       <i>Nothing stays unless it earns its place.</i><br /><br />
-      <a href="https://www.linkedin.com/in/sahil-naseer-03717b350/">LinkedIn</a> · <a href="https://x.com/sahilnaseer0123">X</a>
+      <a href="https://www.linkedin.com/in/sahil-naseer/">LinkedIn</a> · <a href="https://x.com/sahilnaseer0123">X</a>
     </td>
   </tr>
 </table>
