@@ -84,8 +84,7 @@ flowchart TB
   A["Bag"] --> B["Server prices<br/>the order"]
   B --> C["Razorpay<br/>checkout"]
   C --> D["Signature and<br/>payment checked"]
-  D --> E["Signed private<br/>download"]
-  D --> F["Receipt<br/>by email"]
+  D --> E["Private download<br/>and emailed receipt"]
   classDef hot fill:#FFD60A,stroke:#111111,color:#111111
   class D hot
 ```
