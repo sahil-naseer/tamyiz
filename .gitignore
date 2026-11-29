@@ -13,3 +13,27 @@ Claude outputs/
 Etsy - Four Minutes Fast/
 TAMYIZ_Etsy_Banner_3360x840.png
 TAMYIZ_X_Header_1500x500.png
+
+# Secrets, local data and machine files
+.env.*
+!.env.example
+!.env.template
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+id_rsa
+id_ed25519
+.ssh/
+.claude/settings.local.json
+Thumbs.db
+.idea/
+.vscode/
+*.log
+.wrangler/
+.dev.vars.*
+!.dev.vars.example
+*.sqlite
+*.sqlite3
+*.db
