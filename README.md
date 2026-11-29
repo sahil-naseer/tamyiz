@@ -80,7 +80,7 @@ This repository is the whole shop: the pages, the payments, the delivery and the
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#F8F8F6", "primaryTextColor": "#111111", "primaryBorderColor": "#111111", "lineColor": "#8A8A85", "fontFamily": "Space Grotesk, Inter, sans-serif"}}}%%
-flowchart LR
+flowchart TB
   A["Bag"] --> B["Server prices<br/>the order"]
   B --> C["Razorpay<br/>checkout"]
   C --> D["Signature and<br/>payment checked"]
