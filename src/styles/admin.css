@@ -1296,6 +1296,12 @@
   gap: 10px;
 }
 
+/* Log in again over an open form (signInAgain) */
+.tmz-admin-relogin { margin: auto; }
+.tmz-admin-relogin::backdrop { background: rgba(11, 11, 11, 0.56); }
+.tmz-admin-relogin .tmz-admin-confirm-message { margin-bottom: 16px; }
+.tmz-admin-relogin [hidden] { display: none; }
+
 /* Mobile & Touch UX Polish for Admin Portal */
 @media (max-width: 639px), (pointer: coarse) {
   .tmz-admin-input,

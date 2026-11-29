@@ -206,6 +206,110 @@ export class AdminController {
     });
   }
 
+  /**
+   * Log in again on top of the page, without redrawing it, so a login that ended never loses what is in a form.
+   * Resolves true once logged in, false if closed (Cancel, Escape, or leaving the page).
+   */
+  signInAgain() {
+    return new Promise((resolve) => {
+      const dialog = document.createElement('dialog');
+      dialog.className = 'tmz-admin-confirm-dialog tmz-admin-relogin';
+      dialog.setAttribute('aria-labelledby', 'tmz-relogin-title');
+      dialog.innerHTML = `
+        <form>
+          <h3 id="tmz-relogin-title" class="tmz-admin-confirm-title">Your login has ended</h3>
+          <p class="tmz-admin-confirm-message">Nothing is lost. Log in again and your changes will be saved.</p>
+          <div class="tmz-admin-field" data-step="password">
+            <label for="tmz-relogin-pass" class="tmz-admin-field-label">Master Password</label>
+            <input type="password" id="tmz-relogin-pass" class="tmz-admin-input" autocomplete="current-password" />
+          </div>
+          <div class="tmz-admin-field" data-step="code" hidden>
+            <label for="tmz-relogin-otp" class="tmz-admin-field-label">6-Digit Email Security Code</label>
+            <input type="text" id="tmz-relogin-otp" class="tmz-admin-input tmz-admin-otp-input" inputmode="numeric" maxlength="6" autocomplete="one-time-code" />
+          </div>
+          <p class="tmz-admin-msg" role="alert" style="color: #B3261E;"></p>
+          <div class="tmz-admin-confirm-actions">
+            <button type="button" class="tmz-admin-btn tmz-admin-btn-secondary">Cancel</button>
+            <button type="submit" class="tmz-admin-btn tmz-admin-btn-primary">Log in and save</button>
+          </div>
+        </form>`;
+      document.body.appendChild(dialog);
+
+      const find = (sel) => dialog.querySelector(sel);
+      const pass = find('#tmz-relogin-pass');
+      const otp = find('#tmz-relogin-otp');
+      const msg = find('[role="alert"]');
+      const btn = find('[type="submit"]');
+      let challenge = '';
+      let busy = false;
+
+      const showStep = (step) => {
+        find('[data-step="password"]').hidden = step !== 'password';
+        find('[data-step="code"]').hidden = step !== 'code';
+        (step === 'code' ? otp : pass).focus();
+      };
+      let finished = false;
+      const finish = (result) => {
+        if (finished) return;
+        finished = true;
+        window.removeEventListener('popstate', onLeave);
+        dialog.remove();
+        resolve(result);
+      };
+      const onLeave = () => finish(false);
+      window.addEventListener('popstate', onLeave);
+      dialog.addEventListener('cancel', (e) => { e.preventDefault(); finish(false); });
+      dialog.addEventListener('close', () => finish(false));
+      find('[type="button"]').addEventListener('click', () => finish(false));
+
+      find('form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (busy) return;
+        if (challenge ? !otp.value.trim() : !pass.value) {
+          msg.textContent = challenge ? 'Enter the 6-digit code.' : 'Enter your password.';
+          return;
+        }
+        busy = true;
+        btn.disabled = true;
+        msg.textContent = '';
+        const payload = { password: pass.value };
+        if (challenge) Object.assign(payload, { otp: otp.value.trim(), challenge });
+        let res;
+        try {
+          res = await this.api('login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+        } catch {
+          res = { ok: false, data: { error: 'Could not reach the server. Check your internet and try again.' } };
+        }
+        busy = false;
+        btn.disabled = false;
+        if (finished) return;
+        if (res.ok && res.data.requiresOtp) {
+          challenge = res.data.challenge || '';
+          find('.tmz-admin-confirm-message').textContent = `We emailed a 6-digit login code to ${res.data.emailHint || 'your email'}. Your changes are still here.`;
+          showStep('code');
+        } else if (res.ok) {
+          this.isAuthenticated = true;
+          finish(true);
+        } else {
+          msg.textContent = res.data.error || 'Login failed.';
+          // A used, locked or expired code can't work again: go back to the password, which sends a new one.
+          if (challenge && /sign in again|new code/i.test(msg.textContent)) {
+            challenge = '';
+            otp.value = '';
+            showStep('password');
+          }
+        }
+      });
+
+      dialog.showModal();
+      showStep('password');
+    });
+  }
+
   render(container, subRoute = 'overview') {
     this.container = container;
     const allowed = ['overview', 'products', 'orders', 'abandoned', 'coupons', 'leads', 'reviews', 'announcement', 'customers', 'analytics', 'settings'];
@@ -975,43 +1079,56 @@ export class AdminController {
       if (this.coverBlob && this.xsBlob) formData.append('xs', this.xsBlob, 'xs.jpg');
       if (pdfFile) formData.append('pdf', pdfFile);
 
-      const xhr = new XMLHttpRequest();
-      xhr.open('POST', b ? `/api/admin/products/${b.id}` : '/api/admin/products');
-      xhr.setRequestHeader('X-Tamyiz-Admin', '1');
+      const send = (retried = false) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', b ? `/api/admin/products/${b.id}` : '/api/admin/products');
+        xhr.setRequestHeader('X-Tamyiz-Admin', '1');
 
-      const pBar = document.getElementById('tmz-progress');
-      const saveBtn = document.getElementById('tmz-save-btn');
-      pBar.style.display = 'block';
-      pBar.value = 0;
-      saveBtn.disabled = true;
-      saveBtn.textContent = 'Saving E-Book…';
+        const pBar = document.getElementById('tmz-progress');
+        const saveBtn = document.getElementById('tmz-save-btn');
+        pBar.style.display = 'block';
+        pBar.value = 0;
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Saving E-Book…';
 
-      xhr.upload.onprogress = (ev) => {
-        if (ev.lengthComputable) pBar.value = Math.round((ev.loaded / ev.total) * 100);
+        xhr.upload.onprogress = (ev) => {
+          if (ev.lengthComputable) pBar.value = Math.round((ev.loaded / ev.total) * 100);
+        };
+
+        xhr.onloadend = async () => {
+          pBar.style.display = 'none';
+          saveBtn.disabled = false;
+          saveBtn.textContent = 'Save E-Book';
+
+          let res = {};
+          try { res = JSON.parse(xhr.responseText); } catch {}
+
+          if (xhr.status === 401) {
+            msg.textContent = '';
+            const signedIn = !retried && await this.signInAgain();
+            if (!msg.isConnected) return; // left the page meanwhile
+            if (signedIn) return send(true);
+            msg.style.color = '#B3261E';
+            msg.textContent = retried
+              ? 'Not saved: the server did not accept the new login. Your changes are still here, so keep this page open.'
+              : 'Not saved yet: your login has ended. Your changes are still here. Press Save E-Book to log in and save.';
+            return;
+          }
+          if (xhr.status < 200 || xhr.status >= 300) {
+            msg.style.color = '#B3261E';
+            msg.textContent = res.error || res.data?.error || 'Failed to save e-book.';
+            return;
+          }
+
+          formV.style.display = 'none';
+          markCatalogUpdated();
+          this.app?.refreshProducts?.({ fresh: true });
+          this.renderProductsTab(document.getElementById('tmz-admin-tab-body'));
+        };
+
+        xhr.send(formData);
       };
-
-      xhr.onloadend = () => {
-        pBar.style.display = 'none';
-        saveBtn.disabled = false;
-        saveBtn.textContent = 'Save E-Book';
-
-        let res = {};
-        try { res = JSON.parse(xhr.responseText); } catch {}
-
-        if (xhr.status === 401) return this.renderLoginView();
-        if (xhr.status < 200 || xhr.status >= 300) {
-          msg.style.color = '#B3261E';
-          msg.textContent = res.error || res.data?.error || 'Failed to save e-book.';
-          return;
-        }
-
-        formV.style.display = 'none';
-        markCatalogUpdated();
-        this.app?.refreshProducts?.({ fresh: true });
-        this.renderProductsTab(document.getElementById('tmz-admin-tab-body'));
-      };
-
-      xhr.send(formData);
+      send();
     });
   }
 
