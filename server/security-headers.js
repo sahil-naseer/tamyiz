@@ -12,12 +12,15 @@ export const CSP =
   "style-src 'self' 'unsafe-inline'; font-src 'self'; " +
   "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 
+const NON_HTML_CSP = "default-src 'none'; frame-ancestors 'none'; sandbox";
+
 const COMMON = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
   'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'Cross-Origin-Resource-Policy': 'same-origin',
 };
 
 /** Returns the response with the security headers added (headers it already has are kept). */
@@ -25,6 +28,8 @@ export function withSecurityHeaders(response) {
   const res = new Response(response.body, response);
   for (const [k, v] of Object.entries(COMMON)) if (!res.headers.has(k)) res.headers.set(k, v);
   const type = res.headers.get('Content-Type') || '';
-  if (type.includes('text/html') && !res.headers.has('Content-Security-Policy')) res.headers.set('Content-Security-Policy', CSP);
+  if (!res.headers.has('Content-Security-Policy')) {
+    res.headers.set('Content-Security-Policy', type.includes('text/html') ? CSP : NON_HTML_CSP);
+  }
   return res;
 }

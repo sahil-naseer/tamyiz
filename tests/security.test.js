@@ -819,3 +819,32 @@ test('in-memory rate limiting: all /api/* public limits and global burst guard e
     []
   );
 });
+
+test('headers & URL hardening: non-HTML Functions get strict sandbox CSP + CORP, video parser rejects credentials and normalizes MP4 hrefs', async () => {
+  const api = withSecurityHeaders(new Response('{}', { headers: { 'Content-Type': 'application/json' } }));
+  assert.equal(api.headers.get('Cross-Origin-Resource-Policy'), 'same-origin');
+  assert.equal(api.headers.get('Content-Security-Policy'), "default-src 'none'; frame-ancestors 'none'; sandbox");
+
+  const pdf = withSecurityHeaders(new Response('%PDF-1.4', { headers: { 'Content-Type': 'application/pdf' } }));
+  assert.equal(pdf.headers.get('Cross-Origin-Resource-Policy'), 'same-origin');
+  assert.equal(pdf.headers.get('Content-Security-Policy'), "default-src 'none'; frame-ancestors 'none'; sandbox");
+
+  const { parseVideoSource } = await import('../server/video-source.js');
+  const credUrl = parseVideoSource('https://user:pass@cdn.example.com/preview.mp4');
+  assert.equal(credUrl.valid, false);
+
+  const mp4 = parseVideoSource('https://CDN.EXAMPLE.COM/videos/sample.mp4');
+  assert.equal(mp4.valid, true);
+  assert.equal(mp4.videoUrl, 'https://cdn.example.com/videos/sample.mp4');
+  assert.equal(mp4.embedUrl, 'https://cdn.example.com/videos/sample.mp4');
+});
+
+test('founder links: site-config and content use canonical LinkedIn profile URL without legacy suffix', async () => {
+  const { siteConfig } = await import('../src/data/site-config.js');
+  const { foundersData } = await import('../src/data/content.js');
+  const expected = 'https://www.linkedin.com/in/sahil-naseer/';
+  assert.equal(siteConfig.founders.sahil.socials.linkedin, expected);
+  assert.equal(siteConfig.socials.linkedin, expected);
+  const sahilContent = foundersData.founders.find((f) => f.id === 'sahil');
+  assert.equal(sahilContent.socials.linkedin, expected);
+});

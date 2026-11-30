@@ -64,7 +64,7 @@ function tag(root) {
         i = counters.get(el.parentElement) || 0;
         counters.set(el.parentElement, i + 1);
       }
-      el.style.setProperty('--mo-i', Math.min(i, 6));
+      el.style.setProperty('--mo-i', Math.min(i, 3));
       el.dataset.mo = '';
       fresh.add(el);
       io.observe(el);
@@ -114,7 +114,7 @@ function reveal(els) {
       el.classList.remove('is-in');
       el.style.removeProperty('--mo-i');
     }
-  }, 1400);
+  }, 750);
 }
 
 /**
@@ -139,23 +139,34 @@ function dotGrid() {
   if (!ctx) return;
   const GAP = 22;      // must match the CSS grid (background-size on .tmz-hero)
   const REACH = 170;
-  let w = 0, h = 0, raf = 0, dirty = null;
+  let w = 0, h = 0, raf = 0, dirty = null, intensity = 0;
+  let hostRect = null, rectDirty = true;
   const pointer = { x: -9999, y: -9999, tx: -9999, ty: -9999, on: false };
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
+  const measureRect = () => {
+    hostRect = host.getBoundingClientRect();
+    rectDirty = false;
+  };
   const size = () => {
     w = host.clientWidth; h = host.clientHeight;
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    measureRect();
     dirty = null;
   };
   const draw = () => {
     raf = 0;
     if (dirty) ctx.clearRect(dirty[0], dirty[1], dirty[2], dirty[3]);
     dirty = null;
-    if (!pointer.on) return;
-    pointer.x += (pointer.tx - pointer.x) * 0.22;
-    pointer.y += (pointer.ty - pointer.y) * 0.22;
+    if (pointer.on) {
+      intensity += (1 - intensity) * 0.32;
+    } else {
+      intensity *= 0.78;
+      if (intensity <= 0.02) { intensity = 0; return; }
+    }
+    pointer.x += (pointer.tx - pointer.x) * 0.28;
+    pointer.y += (pointer.ty - pointer.y) * 0.28;
     const x0 = Math.max(0, Math.floor((pointer.x - REACH) / GAP)), x1 = Math.min(Math.ceil(w / GAP), Math.ceil((pointer.x + REACH) / GAP));
     const y0 = Math.max(0, Math.floor((pointer.y - REACH) / GAP)), y1 = Math.min(Math.ceil(h / GAP), Math.ceil((pointer.y + REACH) / GAP));
     ctx.fillStyle = '#000';
@@ -164,32 +175,37 @@ function dotGrid() {
         const x = gx * GAP + GAP / 2, y = gy * GAP + GAP / 2;
         const near = 1 - Math.hypot(x - pointer.x, y - pointer.y) / REACH;
         if (near <= 0) continue;
-        const s = 1.6 + near * near * 3.4;
-        ctx.globalAlpha = near * 0.6;
+        const s = 1.6 + near * near * 3.4 * intensity;
+        ctx.globalAlpha = near * 0.6 * intensity;
         ctx.fillRect(x - s / 2, y - s / 2, s, s);
       }
     }
     dirty = [x0 * GAP - 4, y0 * GAP - 4, (x1 - x0) * GAP + 8, (y1 - y0) * GAP + 8];
-    // keep going only while the dots are still catching up with the mouse
-    if (Math.abs(pointer.tx - pointer.x) > 0.5 || Math.abs(pointer.ty - pointer.y) > 0.5) raf = requestAnimationFrame(draw);
+    const moving = Math.abs(pointer.tx - pointer.x) > 0.5 || Math.abs(pointer.ty - pointer.y) > 0.5;
+    if ((pointer.on && (moving || intensity < 0.98)) || (!pointer.on && intensity > 0.02)) {
+      raf = requestAnimationFrame(draw);
+    }
   };
   const kick = () => { if (!raf) raf = requestAnimationFrame(draw); };
 
   size();
   const ro = new ResizeObserver(size);
   ro.observe(host);
+  const onScrollRect = () => { rectDirty = true; };
   const onMove = (e) => {
-    const r = host.getBoundingClientRect();
-    pointer.tx = e.clientX - r.left; pointer.ty = e.clientY - r.top;
+    if (rectDirty || !hostRect) measureRect();
+    pointer.tx = e.clientX - hostRect.left; pointer.ty = e.clientY - hostRect.top;
     if (!pointer.on) { pointer.on = true; pointer.x = pointer.tx; pointer.y = pointer.ty; }
     kick();
   };
   const onLeave = () => { pointer.on = false; kick(); };
+  window.addEventListener('scroll', onScrollRect, { passive: true });
   host.addEventListener('pointermove', onMove, { passive: true });
   host.addEventListener('pointerleave', onLeave);
   dotsStop = () => {
     cancelAnimationFrame(raf);
     ro.disconnect();
+    window.removeEventListener('scroll', onScrollRect);
     host.removeEventListener('pointermove', onMove);
     host.removeEventListener('pointerleave', onLeave);
     dotsStop = null;
@@ -203,16 +219,32 @@ function scrollChrome() {
   bar.setAttribute('aria-hidden', 'true');
   document.body.appendChild(bar);
   let queued = false;
+  let maxScroll = 0;
+  let wasScrolled = null;
+  const measure = () => {
+    maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  };
   const update = () => {
     queued = false;
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    bar.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
-    document.documentElement.classList.toggle('is-scrolled', window.scrollY > 12);
+    const y = window.scrollY;
+    bar.style.transform = `scaleX(${maxScroll > 0 ? Math.min(1, y / maxScroll) : 0})`;
+    const nowScrolled = y > 12;
+    if (nowScrolled !== wasScrolled) {
+      wasScrolled = nowScrolled;
+      document.documentElement.classList.toggle('is-scrolled', nowScrolled);
+    }
   };
-  const ask = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
-  window.addEventListener('scroll', ask, { passive: true });
-  ask(); // not straight away: measuring the page before it has settled would force an extra layout
-  return ask;
+  const ask = (remeasure = false) => {
+    if (remeasure) measure();
+    if (!queued) { queued = true; requestAnimationFrame(update); }
+  };
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(() => ask(true)).observe(document.documentElement);
+  }
+  window.addEventListener('resize', () => ask(true), { passive: true });
+  window.addEventListener('scroll', () => ask(false), { passive: true });
+  ask(true);
+  return () => ask(true);
 }
 
 export function initMotion() {
@@ -243,9 +275,15 @@ export function initMotion() {
     document.documentElement.classList.remove('mo'); // home's index.html arrives with it
   }
   // Runs right after every draw, before the browser paints it (so nothing flashes in and then hides).
-  const scan = () => {
-    if (window.location.pathname !== navPath) { navPath = window.location.pathname; navStart = performance.now(); }
-    document.documentElement.style.setProperty('--mo-t', `${Math.round(Math.min(sinceNav(), 20000))}ms`);
+  let moTimerSetPath = null;
+  const scan = (updateMoTimer = true) => {
+    const pathNow = window.location.pathname;
+    const routeChanged = pathNow !== navPath;
+    if (routeChanged) { navPath = pathNow; navStart = performance.now(); }
+    if (updateMoTimer && (routeChanged || moTimerSetPath !== pathNow || sinceNav() < 900)) {
+      moTimerSetPath = pathNow;
+      document.documentElement.style.setProperty('--mo-t', `${Math.round(Math.min(sinceNav(), 20000))}ms`);
+    }
     askScroll();
     dotGrid();
     if (still) return;
@@ -253,6 +291,30 @@ export function initMotion() {
     firstPreScan = false;
   };
   firstPreScan = document.documentElement.classList.contains('pre');
-  new MutationObserver(scan).observe(app, { childList: true, subtree: true });
-  scan();
+  let scanRaf = 0;
+  new MutationObserver((records) => {
+    const mainEl = document.getElementById('main-content');
+    let hasRelevantElement = false;
+    let isMainOrShellSwap = false;
+    for (const r of records) {
+      const target = r.target;
+      if (target !== app && (!mainEl || (target !== mainEl && !mainEl.contains(target)))) continue;
+      for (const node of r.addedNodes) {
+        if (node.nodeType === 1) {
+          hasRelevantElement = true;
+          if (target === app || target === mainEl) isMainOrShellSwap = true;
+          break;
+        }
+      }
+      if (isMainOrShellSwap) break;
+    }
+    if (!hasRelevantElement) return;
+    if (isMainOrShellSwap) {
+      if (scanRaf) { cancelAnimationFrame(scanRaf); scanRaf = 0; }
+      scan(true);
+    } else if (!scanRaf) {
+      scanRaf = requestAnimationFrame(() => { scanRaf = 0; scan(false); });
+    }
+  }).observe(app, { childList: true, subtree: true });
+  scan(true);
 }

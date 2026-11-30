@@ -466,8 +466,8 @@ img {
   display: flex;
   flex-direction: column;
   transition-property: color, background-color, border-color, opacity, transform, box-shadow, visibility;
-  transition-duration: 0.25s;
-  transition-timing-function: ease;
+  transition-duration: 0.24s;
+  transition-timing-function: var(--mo-ease);
   position: relative;
 }
 
@@ -489,7 +489,7 @@ img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: opacity 0.25s ease, transform 0.4s ease;
+  transition: opacity 0.2s ease, transform 0.24s var(--mo-ease);
 }
 
 .tamyiz-img-hover {
@@ -6924,7 +6924,7 @@ html.is-scrolled .tamyiz-header {
 .tamyiz-matrix-card {
   border-radius: 6px;
   border-color: var(--tmz-hair);
-  transition: transform 0.45s var(--mo-ease), box-shadow 0.45s var(--mo-ease);
+  transition: transform 0.24s var(--mo-ease), box-shadow 0.24s var(--mo-ease);
 }
 
 .matrix-icon {
@@ -7030,7 +7030,7 @@ html.is-scrolled .tamyiz-header {
   }
 
   .tamyiz-product-thumb .tamyiz-img-primary {
-    transition-duration: 0.5s;
+    transition-duration: 0.24s;
   }
 
   .tamyiz-product-card:hover .tamyiz-product-thumb .tamyiz-img-primary {
@@ -7045,66 +7045,66 @@ html.is-scrolled .tamyiz-header {
   /* Page arrival. `--mo-t` is the time since the visit to this page began (motion.js), so a page that is
      drawn again a moment later (when the e-books arrive, or the bag changes) carries on instead of replaying. */
   html.mo #main-content>* {
-    animation: mo-page 0.4s ease-out backwards;
+    animation: mo-page 0.24s ease-out backwards;
     animation-delay: calc(0ms - var(--mo-t, 0ms));
   }
 
   html.mo .tmz-hero-meaning {
-    animation: mo-up 0.7s var(--mo-ease) backwards;
+    animation: mo-up 0.55s var(--mo-ease) backwards;
     animation-delay: calc(0ms - var(--mo-t, 0ms));
   }
 
   html.mo .tmz-hero .tmz-line>span {
-    animation: mo-rise 0.9s var(--mo-ease) backwards;
-    animation-delay: calc(60ms - var(--mo-t, 0ms));
+    animation: mo-rise 0.6s var(--mo-ease) backwards;
+    animation-delay: calc(40ms - var(--mo-t, 0ms));
   }
 
   html.mo .tmz-hero .tmz-line+.tmz-line>span {
-    animation-delay: calc(160ms - var(--mo-t, 0ms));
+    animation-delay: calc(100ms - var(--mo-t, 0ms));
   }
 
   html.mo .tmz-hero .tmz-mark {
-    animation: mo-wipe 0.7s var(--mo-ease) backwards;
-    animation-delay: calc(700ms - var(--mo-t, 0ms));
+    animation: mo-wipe 0.45s var(--mo-ease) backwards;
+    animation-delay: calc(280ms - var(--mo-t, 0ms));
   }
 
   html.mo .tmz-hero .tmz-mark::before {
-    animation: mo-corner-a 0.7s var(--mo-ease) backwards;
-    animation-delay: calc(750ms - var(--mo-t, 0ms));
+    animation: mo-corner-a 0.45s var(--mo-ease) backwards;
+    animation-delay: calc(320ms - var(--mo-t, 0ms));
   }
 
   html.mo .tmz-hero .tmz-mark::after {
-    animation: mo-corner-b 0.7s var(--mo-ease) backwards;
-    animation-delay: calc(750ms - var(--mo-t, 0ms));
+    animation: mo-corner-b 0.45s var(--mo-ease) backwards;
+    animation-delay: calc(320ms - var(--mo-t, 0ms));
   }
 
   html.mo .tmz-hero-lede {
-    animation: mo-up 0.7s var(--mo-ease) backwards;
+    animation: mo-up 0.55s var(--mo-ease) backwards;
   }
 
   html.mo .tmz-hero-ctas {
-    animation: mo-up 0.7s var(--mo-ease) backwards;
+    animation: mo-up 0.55s var(--mo-ease) backwards;
   }
 
   html.mo .tmz-hero-proof {
-    animation: mo-up 0.7s var(--mo-ease) backwards;
+    animation: mo-up 0.55s var(--mo-ease) backwards;
   }
 
   .tmz-btn:hover .tmz-btn-arrow {
-    animation: mo-nudge 0.6s ease-in-out;
+    animation: mo-nudge 0.45s ease-in-out;
   }
 
   /* Scroll reveals: motion.js marks the element (data-mo) and adds .is-in when it comes into view. */
   html.mo [data-mo] {
     opacity: 0;
-    transform: translateY(28px);
+    transform: translateY(14px);
   }
 
   html.mo [data-mo].is-in {
     opacity: 1;
     transform: none;
-    transition: opacity 0.8s var(--mo-ease), transform 0.8s var(--mo-ease);
-    transition-delay: calc(var(--mo-i, 0) * 80ms);
+    transition: opacity 0.42s var(--mo-ease), transform 0.42s var(--mo-ease);
+    transition-delay: calc(var(--mo-i, 0) * 40ms);
   }
 
   html.mo [data-mo] .tmz-mark {
@@ -7112,7 +7112,7 @@ html.is-scrolled .tamyiz-header {
   }
 
   html.mo [data-mo].is-in .tmz-mark {
-    animation: mo-wipe 0.7s var(--mo-ease) 0.45s backwards;
+    animation: mo-wipe 0.45s var(--mo-ease) 0.2s backwards;
     background-size: 100% 100%;
   }
 
@@ -7122,12 +7122,12 @@ html.is-scrolled .tamyiz-header {
   }
 
   html.mo [data-mo].is-in .tmz-mark::before {
-    animation: mo-corner-a 0.7s var(--mo-ease) 0.5s backwards;
+    animation: mo-corner-a 0.45s var(--mo-ease) 0.24s backwards;
     opacity: 1;
   }
 
   html.mo [data-mo].is-in .tmz-mark::after {
-    animation: mo-corner-b 0.7s var(--mo-ease) 0.5s backwards;
+    animation: mo-corner-b 0.45s var(--mo-ease) 0.24s backwards;
     opacity: 1;
   }
 
@@ -7142,19 +7142,19 @@ html.is-scrolled .tamyiz-header {
 
   html.mo .tmz-footer-giant[data-mo].is-in img {
     transform: none;
-    transition: transform 1.2s var(--mo-ease);
+    transition: transform 0.7s var(--mo-ease);
   }
 
   /* Line drawings. On phones and touch screens the whole drawing simply fades up (one cheap move). */
   html.mo [data-draw] .tmz-il {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(12px);
   }
 
   html.mo [data-draw].is-drawn .tmz-il {
     opacity: 1;
     transform: none;
-    transition: opacity 0.8s var(--mo-ease) var(--il-wait, 0ms), transform 0.8s var(--mo-ease) var(--il-wait, 0ms);
+    transition: opacity 0.45s var(--mo-ease) var(--il-wait, 0ms), transform 0.45s var(--mo-ease) var(--il-wait, 0ms);
   }
 
   html.mo [data-draw].is-drawn.is-instant .tmz-il {
@@ -7163,7 +7163,7 @@ html.is-scrolled .tamyiz-header {
 
   /* --il-wait for the hero is set in the CALM 25 Nov 2026 block (hero fix 26 Nov 2026). */
   .tmz-hero-art {
-    --il-step: 7ms;
+    --il-step: 5ms;
   }
 }
 
@@ -7201,9 +7201,9 @@ html.is-scrolled .tamyiz-header {
     fill-opacity: 1;
     opacity: 1;
     transition:
-      stroke-dashoffset 1.1s var(--mo-ease) calc(var(--il-wait, 0ms) + var(--d) * var(--il-step, 14ms)),
-      fill-opacity 0.5s ease calc(var(--il-wait, 0ms) + var(--d) * var(--il-step, 14ms) + 350ms),
-      opacity 0.6s ease calc(var(--il-wait, 0ms) + var(--d) * var(--il-step, 14ms));
+      stroke-dashoffset 0.65s var(--mo-ease) calc(var(--il-wait, 0ms) + var(--d) * var(--il-step, 8ms)),
+      fill-opacity 0.35s ease calc(var(--il-wait, 0ms) + var(--d) * var(--il-step, 8ms) + 200ms),
+      opacity 0.4s ease calc(var(--il-wait, 0ms) + var(--d) * var(--il-step, 8ms));
   }
 
   html.mo [data-draw].is-drawn.is-instant .ln {
@@ -7211,12 +7211,12 @@ html.is-scrolled .tamyiz-header {
   }
 
   html.mo [data-draw] .il-float {
-    transform: translateY(18px);
+    transform: translateY(14px);
   }
 
   html.mo [data-draw].is-drawn .il-float {
     transform: none;
-    transition: transform 1.6s var(--mo-ease) calc(var(--il-wait, 0ms) + var(--f, 0) * 60ms);
+    transition: transform 0.85s var(--mo-ease) calc(var(--il-wait, 0ms) + var(--f, 0) * 40ms);
   }
 
   html.mo [data-draw].is-drawn.is-instant .il-float {
@@ -8162,13 +8162,13 @@ body[data-page="admin"] .tmz-progress {
   }
 
   ::view-transition-group(tmz-cover) {
-    animation-duration: 0.55s;
+    animation-duration: 0.38s;
     animation-timing-function: var(--mo-ease);
   }
 
   ::view-transition-old(root),
   ::view-transition-new(root) {
-    animation-duration: 0.3s;
+    animation-duration: 0.22s;
   }
 }
 
@@ -8272,7 +8272,7 @@ body[data-page="admin"] .tmz-progress {
    The scroll parallax was removed: it slid the drawing into the hero's clipped bottom edge. The drawing now
    starts on arrival (motion.js), after the headline has begun. */
 .tmz-hero-art {
-  --il-wait: 450ms;
+  --il-wait: 160ms;
 }
 
 @media (min-width: 1024px) {
@@ -8300,30 +8300,30 @@ body[data-page="admin"] .tmz-progress {
   }
 }
 
-/* The hero's staggered entrance runs a touch slower and calmer (the timings are in the REDESIGN 14 Nov block). */
+/* The hero's staggered entrance runs cleanly without sluggish waits (the timings are in the REDESIGN 14 Nov block). */
 @media (prefers-reduced-motion: no-preference) {
   html.mo .tmz-hero-meaning,
   html.mo .tmz-hero-lede,
   html.mo .tmz-hero-ctas,
   html.mo .tmz-hero-proof {
-    animation-duration: 0.9s;
+    animation-duration: 0.55s;
   }
 
   html.mo .tmz-hero-lede {
-    animation-delay: calc(320ms - var(--mo-t, 0ms));
+    animation-delay: calc(160ms - var(--mo-t, 0ms));
   }
 
   html.mo .tmz-hero-ctas {
-    animation-delay: calc(440ms - var(--mo-t, 0ms));
+    animation-delay: calc(240ms - var(--mo-t, 0ms));
   }
 
   html.mo .tmz-hero-proof {
-    animation-delay: calc(560ms - var(--mo-t, 0ms));
+    animation-delay: calc(320ms - var(--mo-t, 0ms));
   }
 
   /* Covers no longer lean toward the mouse: a small lift on hover is enough. */
   .tamyiz-product-card:hover .tamyiz-product-thumb .tamyiz-img-primary {
-    transform: translateY(-6px);
+    transform: translateY(-4px);
     box-shadow: 0 24px 34px -22px rgba(0, 0, 0, 0.5);
   }
 }
@@ -8541,5 +8541,82 @@ html.pre #main-content > * {
     left: auto !important;
     top: auto !important;
     transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   PC / LAPTOP ABOVE-THE-FOLD FIT (30 Nov 2026): keep inner-page banners compact on desktop so /philosophy
+   shows "Three promises in every book" and all three promise cards (01, 02, 03) on the first screen.
+   ========================================================================== */
+@media (min-width: 640px) {
+  .tamyiz-page-header {
+    padding: 1.35rem 0 1.05rem;
+  }
+
+  .tamyiz-page-title {
+    font-size: clamp(1.8rem, 2.8vw, 2.4rem);
+    line-height: 1.08;
+    margin-bottom: 0.35rem;
+  }
+
+  .tamyiz-page-description {
+    font-size: 0.96rem;
+    line-height: 1.45;
+    max-width: 44rem;
+    margin: 0;
+  }
+}
+
+@media (min-width: 900px) {
+  .tamyiz-page-philosophy .tmz-steps {
+    padding: 1.25rem 0 3rem;
+  }
+
+  .tamyiz-page-philosophy .tmz-steps-head {
+    margin-bottom: 1.05rem;
+  }
+
+  .tamyiz-page-philosophy .tmz-steps-head .tmz-label {
+    margin-bottom: 0.3rem;
+  }
+
+  .tamyiz-page-philosophy .tmz-steps-head .tamyiz-section-title {
+    font-size: clamp(1.45rem, 2.2vw, 1.95rem);
+  }
+
+  .tamyiz-page-philosophy .tmz-steps-head .tamyiz-section-sub {
+    margin-top: 0.3rem;
+    font-size: 0.92rem;
+  }
+
+  .tamyiz-page-philosophy .tmz-step-art {
+    aspect-ratio: auto;
+    height: 185px;
+    padding: 1rem 1.25rem;
+  }
+
+  .tamyiz-page-philosophy .tmz-step-art .tmz-il {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 148px;
+  }
+
+  .tamyiz-page-philosophy .tmz-step-copy {
+    padding-top: 0.75rem;
+  }
+
+  .tamyiz-page-philosophy .tmz-step-num {
+    margin-bottom: 0.25rem;
+  }
+
+  .tamyiz-page-philosophy .tmz-step-title {
+    font-size: 1.18rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .tamyiz-page-philosophy .tmz-step-desc {
+    font-size: 0.9rem;
+    line-height: 1.48;
   }
 }

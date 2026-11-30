@@ -21,6 +21,9 @@ export function parseVideoSource(rawUrl) {
 
   try {
     const parsed = new URL(clean);
+    if (parsed.username || parsed.password) {
+      return { valid: false, error: 'Video URL must not contain embedded credentials.' };
+    }
     const host = parsed.hostname.toLowerCase();
     const pathname = parsed.pathname;
 
@@ -88,8 +91,8 @@ export function parseVideoSource(rawUrl) {
         valid: true,
         provider: 'mp4',
         videoId: null,
-        videoUrl: clean,
-        embedUrl: clean,
+        videoUrl: parsed.href,
+        embedUrl: parsed.href,
         defaultThumbnail: '',
       };
     }

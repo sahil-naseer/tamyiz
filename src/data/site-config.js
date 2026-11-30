@@ -58,7 +58,7 @@ export const siteConfig = {
       quote: "Every problem is a system, and every system can be made cleaner, faster, and more precise. Nothing stays unless it earns its place.",
       socials: {
         instagram: "https://www.instagram.com/tamyiz.co/",
-        linkedin: "https://www.linkedin.com/in/sahil-naseer-03717b350/",
+        linkedin: "https://www.linkedin.com/in/sahil-naseer/",
         x: "https://x.com/sahilnaseer0123"
       },
       email: "sahilnaseer0123@gmail.com"
@@ -68,7 +68,7 @@ export const siteConfig = {
   // Social Links
   socials: {
     instagram: "https://www.instagram.com/tamyiz.co/",
-    linkedin: "https://www.linkedin.com/in/sahil-naseer-03717b350/",
+    linkedin: "https://www.linkedin.com/in/sahil-naseer/",
     x: "https://x.com/sahilnaseer0123",
     github: "https://github.com/sahil-naseer/tamyiz"
   }

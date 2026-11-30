@@ -451,7 +451,7 @@ class TamyizUnifiedApp {
         currentHeader = header;
         scrolled = null;
       }
-      const now = window.scrollY >= 70;
+      const now = window.scrollY > 12;
       if (now !== scrolled) {
         scrolled = now;
         header.classList.toggle('is-scrolled', now);

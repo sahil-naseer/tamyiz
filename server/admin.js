@@ -790,6 +790,7 @@ async function backupStore(env) {
       'Content-Type': 'application/json; charset=utf-8',
       'Content-Disposition': `attachment; filename="tamyiz-kv-backup-${day}.json"`,
       'Cache-Control': 'private, no-store',
+      'X-Content-Type-Options': 'nosniff',
     },
   });
 }
