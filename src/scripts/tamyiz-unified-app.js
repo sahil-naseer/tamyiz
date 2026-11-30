@@ -588,6 +588,8 @@ class TamyizUnifiedApp {
           return this.retryProducts();
         case 'toggle-wishlist':
           return this.toggleWishlist(id);
+        case 'secret-admin-tap':
+          return this.handleSecretAdminTap();
         default:
           return undefined;
       }
@@ -610,6 +612,11 @@ class TamyizUnifiedApp {
 
       const navEl = target.closest('[data-nav]');
       if (navEl) {
+        if (e.altKey && !e.metaKey && !e.ctrlKey && !e.shiftKey && navEl.classList.contains('tamyiz-header-brand')) {
+          e.preventDefault();
+          this.navigateTo('/admin');
+          return;
+        }
         if (navEl.tagName === 'A' && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)) return;
         e.preventDefault();
         if (navEl.dataset.closeMenu !== undefined) this.closeMobileMenu();
@@ -660,6 +667,14 @@ class TamyizUnifiedApp {
     document.addEventListener('keydown', (e) => {
       const target = e.target;
       if (!(target instanceof Element)) return;
+
+      if ((e.ctrlKey || e.altKey) && e.shiftKey && !e.metaKey && e.key && e.key.toLowerCase() === 'a') {
+        const tag = (target.tagName || '').toUpperCase();
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && !target.isContentEditable) {
+          e.preventDefault();
+          return this.navigateTo('/admin');
+        }
+      }
 
       if (e.key === 'Enter' && target.dataset.enterAction) {
         e.preventDefault();
@@ -919,10 +934,10 @@ class TamyizUnifiedApp {
             </div>
           </div>
 
-          <div class="tmz-footer-giant" aria-hidden="true"><img src="/assets/brand/tamyiz-wordmark.svg" alt="" width="1200" height="200" loading="lazy" /></div>
+          <div class="tmz-footer-giant" aria-hidden="true" data-action="secret-admin-tap"><img src="/assets/brand/tamyiz-wordmark.svg" alt="" width="1200" height="200" loading="lazy" /></div>
 
           <div class="tamyiz-footer-bottom">
-            <div>
+            <div data-action="secret-admin-tap" style="user-select: none;">
               &copy; ${new Date().getFullYear()} TAMYIZ™. Made by Sahil &amp; Basit.
             </div>
           </div>
@@ -1462,6 +1477,17 @@ class TamyizUnifiedApp {
       const svg = btn.querySelector('svg');
       if (svg) svg.setAttribute('fill', inWish ? 'var(--color-red)' : 'none');
     });
+  }
+
+  /** Secret founder entrance: 3 taps/clicks within 1.5 s on the footer wordmark or copyright line open /admin. */
+  handleSecretAdminTap() {
+    const now = Date.now();
+    this._secretAdminTaps = (this._secretAdminTaps || []).filter((t) => now - t < 1500);
+    this._secretAdminTaps.push(now);
+    if (this._secretAdminTaps.length >= 3) {
+      this._secretAdminTaps = [];
+      this.navigateTo('/admin');
+    }
   }
 
   /** Leaving a ready-made page (or arriving with an address it was not made for): back to normal drawing. */
