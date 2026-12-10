@@ -481,3 +481,12 @@ Rule: one message and one main action per screen, fewer boxes, one accent (yello
 - The "secret entrances" to /admin (`17e3cff`: Alt-click logo, Ctrl/Alt+Shift+A, triple-tap footer) only open the
   login page; they are convenience, not protection. Security stays server-side (password + email code).
 - Still open (unchanged): Cloudflare WAF rate-limit rules and own email domain (SPF/DKIM/DMARC) need a custom domain.
+- Stale coupon price bug (10 Dec 2026, reported by Sahil with a screenshot: a ₹432 book showed "Discount −₹389,
+  Total ₹43"). Cause: a 90% coupon saved in the browser (`tamyiz_coupon_v1`) was never checked again after it was
+  deleted on /admin (live `store:coupons` was empty), so the bag kept showing it; the server ignored it and would have
+  charged ₹432 in Razorpay's window. Fix: `store.revalidateCoupon()` asks `GET /api/coupon` again whenever the e-books
+  load (drops a 404 coupon with a toast, updates changed values, keeps it on network errors/429), and
+  `stopIfPriceChanged()` in tamyiz-unified-app.js stops both checkout flows before Razorpay opens when the server's
+  `totalINR` differs from the screen, shows the real total, and lets a second try at that total go ahead. Tests:
+  `tests/coupon-refresh.test.js` (`npm test` 94 of 94). Prices on home, /editions, a book page and checkout checked
+  against the catalogue (bundle 2 books: 982 → 786 on screen and server).

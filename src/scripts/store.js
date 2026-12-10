@@ -261,6 +261,39 @@ class Store {
     return true;
   }
 
+  /**
+   * A saved coupon may have been deleted, switched off or changed on /admin since it was applied. Ask the server again
+   * and drop or update it, so the bag never shows a price the server will not charge. Network errors and rate limits
+   * keep the coupon (the server still decides the real price at checkout).
+   */
+  async revalidateCoupon({ quiet = false } = {}) {
+    if (!this.coupon || !this.coupon.code) return;
+    const code = this.coupon.code;
+    let fresh;
+    try {
+      const res = await fetch(`/api/coupon?code=${encodeURIComponent(code)}`, { cache: 'no-store' });
+      if (res.status === 404) fresh = null;
+      else if (res.ok) fresh = (await res.json()).coupon || null;
+      else return;
+    } catch {
+      return;
+    }
+    if (!this.coupon || this.coupon.code !== code) return; // changed meanwhile
+    if (!fresh) {
+      this.coupon = null;
+      this.save(STORAGE_KEYS.COUPON, null);
+      this.notify('coupon_removed', null);
+      if (!quiet) this.showToast(`Code ${code} is no longer active, so it was removed from your bag.`, 'info');
+      return;
+    }
+    const next = { ...fresh, code };
+    if (JSON.stringify(next) !== JSON.stringify(this.coupon)) {
+      this.coupon = next;
+      this.save(STORAGE_KEYS.COUPON, this.coupon);
+      this.notify('coupon_applied', { coupon: this.coupon });
+    }
+  }
+
   removeCoupon() {
     this.coupon = null;
     this.save(STORAGE_KEYS.COUPON, null);

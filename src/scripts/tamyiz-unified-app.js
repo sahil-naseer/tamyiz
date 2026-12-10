@@ -99,7 +99,7 @@ class TamyizUnifiedApp {
     // 2b. When the ebooks arrive: fix the bag (needs the real list, so never before), then redraw
     //     header and page in place, keeping the visitor's scroll position.
     productsReady.then(() => {
-      if (!loadState.failed) store.pruneUnavailable(); // a failed load must not empty the bag
+      if (!loadState.failed) { store.pruneUnavailable(); store.revalidateCoupon(); } // a failed load must not empty the bag
       const y = window.scrollY;
       const keptPage = !loadState.failed && document.querySelector('#main-content[data-pre]')?.dataset.pre === location.pathname
         && (this.currentPage === 'editions' || this.currentPage === 'edition');
@@ -164,6 +164,7 @@ class TamyizUnifiedApp {
     await loadProducts({ fresh });
     if (!loadState.failed) {
       store.pruneUnavailable();
+      store.revalidateCoupon();
       if (this.currentPage !== 'admin') {
         const y = window.scrollY;
         this.renderShell();
@@ -2580,6 +2581,12 @@ class TamyizUnifiedApp {
 
       const data = await response.json();
 
+      if (await this.stopIfPriceChanged(data)) {
+        if (submitBtn) submitBtn.disabled = false;
+        if (submitLabel) submitLabel.textContent = 'Pay & download →';
+        return;
+      }
+
       if (data.mode === 'razorpay') {
         this.launchRazorpayCheckout(data, email, phone);
       } else if (data.mode === 'atelier_sandbox') {
@@ -2827,7 +2834,7 @@ class TamyizUnifiedApp {
     const ready = loadProducts();
     this.renderCurrentPage(); // placeholders while it tries again
     await ready;
-    if (!loadState.failed) store.pruneUnavailable();
+    if (!loadState.failed) { store.pruneUnavailable(); store.revalidateCoupon(); }
     this.renderShell();
     this.handleLocationChange(false);
   }
@@ -3040,6 +3047,20 @@ class TamyizUnifiedApp {
     return { valid: true, email, phone };
   }
 
+  /**
+   * The server decides the price. If its total differs from the one on screen (e.g. a saved coupon has ended), stop
+   * before the payment window opens, refresh the coupon and show the real total, so nobody clicks "₹43" and is then
+   * asked for ₹432. A second try at the same server total goes ahead (never block a sale on a display mismatch).
+   */
+  async stopIfPriceChanged(data) {
+    const serverTotal = Number(data && data.totalINR);
+    if (!Number.isFinite(serverTotal) || serverTotal === store.getTotal() || serverTotal === this._confirmedServerTotal) return false;
+    this._confirmedServerTotal = serverTotal;
+    await store.revalidateCoupon({ quiet: true });
+    store.showToast(`Price updated: your total is ₹${serverTotal.toLocaleString('en-IN')}. Please check your bag and try again.`, 'info');
+    return true;
+  }
+
   restoreCheckoutButton() {
     const btn = document.getElementById('btn-bag-checkout');
     const label = document.getElementById('btn-checkout-label');
@@ -3088,6 +3109,11 @@ class TamyizUnifiedApp {
       }
 
       const data = await response.json();
+
+      if (await this.stopIfPriceChanged(data)) {
+        this.restoreCheckoutButton();
+        return;
+      }
 
       if (data.mode === 'razorpay') {
         this.launchRazorpayCheckout(data, email, phone);
