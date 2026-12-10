@@ -169,7 +169,7 @@ export function renderCheckoutPage(appInstance) {
             <div class="tamyiz-checkout-right-col">
               <div class="tamyiz-checkout-summary-card">
                 <div class="tamyiz-summary-header">
-                  <h2>Order Summary</h2>
+                  <h2>Order summary</h2>
                   <span class="text-xs font-bold text-neutral-500 uppercase">${cart.length} e-book${cart.length > 1 ? 's' : ''}</span>
                 </div>
 
@@ -235,7 +235,7 @@ export function renderCheckoutPage(appInstance) {
                         class="tamyiz-btn-apply-coupon"
                         data-action="apply-checkout-coupon"
                       >
-                        Apply Code
+                        Apply code
                       </button>
                     </div>
                     <div id="checkout-coupon-feedback" style="display: none; font-size: 0.75rem; margin-top: 0.45rem; font-weight: 600;"></div>
@@ -268,7 +268,7 @@ export function renderCheckoutPage(appInstance) {
                   </div>
 
                   <div class="tamyiz-summary-total-row">
-                    <span>Total Payable</span>
+                    <span>Total payable</span>
                     <span class="tamyiz-summary-total-val">₹${total.toLocaleString('en-IN')}</span>
                   </div>
                 </div>

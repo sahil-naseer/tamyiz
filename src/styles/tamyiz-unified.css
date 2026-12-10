@@ -8671,15 +8671,6 @@ html.pre #main-content > * {
     letter-spacing: 0.01em;
     border-radius: 4px;
   }
-  /* The price is right above the button: keep it for screen readers, hide the repeat on screen. */
-  .tmz-card-btn-price {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
 
   /* --- Book page: no box inside a box, so the words get the whole width --- */
   .tamyiz-pdp-details-card {
@@ -8748,4 +8739,42 @@ html.pre #main-content > * {
 
 @media (max-width: 639px) and (prefers-reduced-motion: reduce) {
   .tmz-sticky-buy { transition: none; }
+}
+
+/* ==========================================================================
+   DESKTOP POLISH 10 Dec 2026 (Sahil: "make the desktop version better too").
+   Laptops and wider (1024px+) unless noted. Phones are in PHONE POLISH above.
+   ========================================================================== */
+
+/* Every size: the price is right above the card button, so the button just says "Add to bag" (price still read aloud). */
+.tmz-card-btn-price {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (min-width: 1024px) {
+  /* Book page: the cover stays in view while you read the long right-hand column
+     (it used to leave ~1,400px of empty space under the cover). Sized to the screen height so it always fits. */
+  .tamyiz-pdp-col-left {
+    position: sticky;
+    top: 5.5rem;
+    align-self: start;
+  }
+  .tamyiz-pdp-main-img-wrap { width: min(100%, 30rem, calc((100svh - 17rem) * 2 / 3)); }
+
+  /* Easier reading: the description and chapter list were 14-15px. */
+  .tamyiz-pdp-desc { font-size: 1.0625rem; line-height: 1.7; color: #2A2A27; }
+  .tamyiz-acc-chapters li { font-size: 0.97rem; line-height: 1.55; }
+
+  /* Cards: a little more room for the title, which can be two lines in four columns. */
+  .tamyiz-product-name { font-size: 1rem; line-height: 1.3; }
+}
+
+/* Short laptop screens: a cover taller than the screen can't stay in view, so leave it in place. */
+@media (min-width: 1024px) and (max-height: 640px) {
+  .tamyiz-pdp-col-left { position: static; }
 }

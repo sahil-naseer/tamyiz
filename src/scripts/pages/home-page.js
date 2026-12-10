@@ -179,7 +179,7 @@ export function renderHomePage(appInstance) {
           </div>
 
           <!-- Equal-height grid: 1 / 2 / 3 columns -->
-          <div class="tamyiz-product-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-8">
+          <div class="tamyiz-product-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 md:gap-8">
             ${featuredProducts.length ? featuredProducts.map(p => renderProductCardHtml(p, appInstance, { deferCover: true })).join('') : emptyShopBlock()}
           </div>
 

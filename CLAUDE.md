@@ -519,3 +519,17 @@ rules go there). Laptop and tablet layouts are unchanged.
 - Footer left as it is: its row height is the 44px touch-target baseline.
 - Checked locally with the live catalogue and covers: `npm test` 95 of 95, build OK, Lighthouse (phone)
   accessibility and best practices 100 on home, /editions, a book page and /checkout.
+
+## Desktop polish (10 Dec 2026, Sahil: "make the desktop version better too")
+
+In the "DESKTOP POLISH 10 Dec 2026" block at the very end of tamyiz-unified.css (1024px+ unless noted).
+- Book page: the left column (cover + free sample) is `position: sticky` so it stays in view beside the long
+  description (it used to leave ~1,400px of empty space). The cover is sized to the screen height
+  (`calc((100svh - 17rem) * 2 / 3)` wide, max 30rem) so the column always fits; on screens under 640px tall it
+  scrolls normally. Description 17px / 1.7 and chapter list ~15.5px (they were 14-15px).
+- Home shows 4 books per row from 1280px (`xl:grid-cols-4`, like /editions): 10 books = 3 rows, not 4.
+- Card buttons say "Add to bag" at every size now (the price shown above isn't repeated; `.tmz-card-btn-price` is
+  visually hidden, still read aloud). Card titles 16px.
+- Checkout headings in sentence case: "Order summary", "Total payable", "Apply code".
+- Checked locally at 1440x900, 1280 and 1024x768 plus 375 (phones unchanged): `npm test` 95 of 95, build OK,
+  Lighthouse desktop accessibility and best practices 100 on home, /editions, a book page and /checkout.
