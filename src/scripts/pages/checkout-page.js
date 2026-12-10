@@ -180,7 +180,7 @@ export function renderCheckoutPage(appInstance) {
                       <img src="${item.image}" alt="${item.name}" class="summary-item-thumb" />
                       <div class="summary-item-info">
                         <h3 class="summary-item-name">${item.name}</h3>
-                        <span class="summary-item-variant">${item.variant}</span>
+                        <span class="summary-item-variant">PDF e-book</span>
                         <div class="flex items-center gap-3 mt-1.5">
                           <span class="text-xs font-mono text-neutral-500 uppercase tracking-wider">Single License (1)</span>
                           <strong class="text-sm font-bold text-black">₹${item.price.toLocaleString('en-IN')}</strong>

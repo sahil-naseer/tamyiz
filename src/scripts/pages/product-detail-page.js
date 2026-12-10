@@ -261,6 +261,15 @@ export function renderProductDetailPage(slug, appInstance) {
                   </div>
                 ` : ''}
 
+                ${isAvailable(product) ? `<!-- Phones: price + Buy now stay in reach once the main buttons scroll away (wireStickyBuy) -->
+                <div class="tmz-sticky-buy" inert>
+                  <div class="tmz-sticky-buy-text">
+                    <span class="tmz-sticky-buy-name">${product.name}</span>
+                    <strong class="tmz-sticky-buy-price">₹${Number(product.price).toLocaleString('en-IN')}</strong>
+                  </div>
+                  <button type="button" class="tmz-sticky-buy-btn" data-action="buy-now" data-id="${product.id}">Buy now →</button>
+                </div>` : ''}
+
                 <!-- Primary & Direct Actions -->
                 <div class="tamyiz-pdp-actions-stack">
                   <button
@@ -468,4 +477,26 @@ export function renderProductDetailPage(slug, appInstance) {
       </section>
     </div>
   `;
+}
+
+
+let stickyIo = null;
+/**
+ * Phones: show the sticky "Buy now" bar while the book page's main buttons are scrolled off the top of the screen
+ * (10 Dec 2026: after the long description there was no way to buy without scrolling back up). CSS hides it from 640px.
+ */
+export function wireStickyBuy() {
+  if (globalThis.__TAMYIZ_BUILD__ || typeof IntersectionObserver === 'undefined') return;
+  if (stickyIo) { stickyIo.disconnect(); stickyIo = null; }
+  document.body.classList.remove('has-sticky-buy');
+  const bar = document.querySelector('#main-content .tmz-sticky-buy');
+  const stack = document.querySelector('#main-content .tamyiz-pdp-actions-stack');
+  if (!bar || !stack) return;
+  stickyIo = new IntersectionObserver(([entry]) => {
+    const show = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+    bar.classList.toggle('is-shown', show);
+    bar.inert = !show;
+    document.body.classList.toggle('has-sticky-buy', show);
+  });
+  stickyIo.observe(stack);
 }

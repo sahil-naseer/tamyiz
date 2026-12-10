@@ -94,7 +94,7 @@ export function buyLabel(p, price, where) {
     return { card: 'Pre-order on WhatsApp', pdp: '<span>Pre-order on WhatsApp</span>', modal: 'PRE-ORDER ON WHATSAPP →' }[where];
   }
   return {
-    card: `Add to bag · ${inr}`,
+    card: `Add to bag<span class="tmz-card-btn-price"> · ${inr}</span>`,
     pdp: `<span>Add to bag</span><span>·</span><span>${inr}</span>`,
     modal: `UNLOCK FULL EDITION • ${inr} →`
   }[where];

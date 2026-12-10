@@ -8620,3 +8620,132 @@ html.pre #main-content > * {
     line-height: 1.48;
   }
 }
+
+/* ==========================================================================
+   PHONE POLISH 10 Dec 2026 (Sahil: "make it better for mobile users, it's not visually appealing").
+   Phones only (up to 639px) unless noted. New phone rules go here.
+   ========================================================================== */
+
+/* Sticky buy bar on book pages: phones only, and only while the main buttons are scrolled away (wireStickyBuy). */
+.tmz-sticky-buy { display: none; }
+
+@media (max-width: 639px) {
+  /* --- Book cards (home + /editions): bigger covers, titles that line up, calmer buttons --- */
+  .tamyiz-product-grid { gap: 12px; }
+  .tamyiz-product-card {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .tamyiz-product-thumb {
+    height: auto;
+    aspect-ratio: 4 / 5;
+    padding: 10px 14px;
+    border-radius: 4px;
+  }
+  .tamyiz-product-thumb .tamyiz-img-primary {
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+  }
+  .tamyiz-product-info { padding: 10px 2px 4px; }
+  .tamyiz-product-name {
+    font-size: 0.9rem;
+    line-height: 1.25;
+    min-height: calc(2.5em + 0.7rem); /* two lines + the link's padding, so prices and buttons line up across a row */
+    margin-bottom: 4px;
+  }
+  .tamyiz-product-name a {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    min-height: 0;
+    align-items: flex-start;
+  }
+  .tamyiz-product-pricing { margin-bottom: 8px; }
+  .tamyiz-btn-quick-add {
+    font-size: 0.8rem;
+    letter-spacing: 0.01em;
+    border-radius: 4px;
+  }
+  /* The price is right above the button: keep it for screen readers, hide the repeat on screen. */
+  .tmz-card-btn-price {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* --- Book page: no box inside a box, so the words get the whole width --- */
+  .tamyiz-pdp-details-card {
+    border: 0;
+    padding: 4px 0 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .tamyiz-pdp-title { font-size: 1.6rem; line-height: 1.15; }
+  .tamyiz-pdp-desc { font-size: 1rem; line-height: 1.65; }
+  .tamyiz-acc-chapters { padding-left: 1.9rem; }
+
+  .tmz-sticky-buy {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    background: var(--tmz-paper, #F4F4F2);
+    border-top: 1px solid rgba(11, 11, 11, 0.12);
+    transform: translateY(110%);
+    transition: transform 0.22s ease;
+  }
+  .tmz-sticky-buy.is-shown { transform: translateY(0); }
+  .tmz-sticky-buy-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .tmz-sticky-buy-name {
+    font-size: 0.78rem;
+    color: #5E5E59;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tmz-sticky-buy-price { font-family: var(--font-head); font-size: 1.15rem; line-height: 1.2; color: #0B0B0B; }
+  .tmz-sticky-buy-btn {
+    min-height: 48px;
+    padding: 0 22px;
+    background: #0B0B0B;
+    color: #FFF;
+    border: 0;
+    border-radius: 4px;
+    font-family: var(--font-head);
+    font-size: 0.9rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  /* Room at the end of the page so the bar never covers the last lines. */
+  body[data-page="edition"] .tamyiz-page-pdp { padding-bottom: 76px; }
+  /* Lift the chat button above the bar while it shows. */
+  body[data-page="edition"].has-sticky-buy khala-support-widget { bottom: 84px; }
+
+  /* --- Checkout: see what you are buying before the Pay button --- */
+  .tamyiz-checkout-grid { display: flex; flex-direction: column; }
+  .tamyiz-checkout-right-col { order: -1; margin-bottom: 1rem; }
+  .tamyiz-checkout-summary-card { position: static; }
+  .tamyiz-summary-item .flex { flex-wrap: wrap; row-gap: 2px; }
+  .tamyiz-summary-item .font-mono { white-space: nowrap; }
+
+  /* --- Chat button: a little closer to the corner so it covers less of the page --- */
+  khala-support-widget { right: 12px; bottom: 12px; }
+}
+
+@media (max-width: 639px) and (prefers-reduced-motion: reduce) {
+  .tmz-sticky-buy { transition: none; }
+}

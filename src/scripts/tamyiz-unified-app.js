@@ -19,7 +19,7 @@ import { store, hasCoupons } from './store.js';
 
 import { renderHomePage, watchDeferredCovers } from './pages/home-page.js';
 import { renderEditionsPage } from './pages/editions-page.js';
-import { renderProductDetailPage } from './pages/product-detail-page.js';
+import { renderProductDetailPage, wireStickyBuy } from './pages/product-detail-page.js';
 import { renderPhilosophyPage } from './pages/philosophy-page.js';
 import { renderAtelierPage } from './pages/atelier-page.js';
 import { renderDownloadsPage } from './pages/downloads-page.js';
@@ -1033,7 +1033,7 @@ class TamyizUnifiedApp {
       watchDeferredCovers(); // covers past the first screen wait until scrolled near
       if (this.currentPage === 'edition') {
         const prod = findProductBySlugOrId(this.currentSlug);
-        this.loadProductReviews(prod ? prod.id : this.currentSlug);
+        this.loadProductReviews(prod ? prod.id : this.currentSlug); wireStickyBuy();
       }
       this.updateActiveNavIndicators();
       return;
@@ -1066,7 +1066,7 @@ class TamyizUnifiedApp {
       case 'edition': {
         mainEl.innerHTML = renderProductDetailPage(this.currentSlug, this);
         const prod = findProductBySlugOrId(this.currentSlug);
-        this.loadProductReviews(prod ? prod.id : this.currentSlug);
+        this.loadProductReviews(prod ? prod.id : this.currentSlug); wireStickyBuy();
         break;
       }
 

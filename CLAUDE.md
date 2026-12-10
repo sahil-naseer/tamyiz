@@ -501,3 +501,21 @@ Rule: one message and one main action per screen, fewer boxes, one accent (yello
     server would not give; `addToCart` and `pruneUnavailable` now keep one copy per product id, like the server.
   - Bag discount label now matches checkout ("Discount for 2 books (20%)"); the sample pop-up says "Free preview" and
     "read Chapter 1 ... right away, free" instead of "curriculum architecture".
+
+## Phone polish (10 Dec 2026, Sahil: "make it better for mobile users")
+
+All in the "PHONE POLISH 10 Dec 2026" block at the very end of tamyiz-unified.css (phones up to 639px; new phone
+rules go there). Laptop and tablet layouts are unchanged.
+- Book cards: no card box, covers fill a 4:5 panel (about 40% bigger), titles are always two lines tall so prices and
+  buttons line up across a row, and the button says "Add to bag" (the price above it is not repeated on screen; it is
+  still read aloud: `.tmz-card-btn-price` in `buyLabel(…, 'card')`).
+- Book page: no box inside a box (text gets the full width), larger title and reading text, chapter numbers fit.
+  Sticky buy bar (`.tmz-sticky-buy`, product-detail-page.js `wireStickyBuy()`, called after every book page draw):
+  name, price and "Buy now" slide up from the bottom once the main buttons scroll off the top; it is `inert` while
+  hidden, and the chat button moves up above it (`body.has-sticky-buy`).
+- Checkout: the order summary comes before the form and the Pay button; items say "PDF e-book" (not the internal
+  variant label "Standard").
+- Chat button sits 12px from the corner on phones (styled from outside on `khala-support-widget`).
+- Footer left as it is: its row height is the 44px touch-target baseline.
+- Checked locally with the live catalogue and covers: `npm test` 95 of 95, build OK, Lighthouse (phone)
+  accessibility and best practices 100 on home, /editions, a book page and /checkout.
