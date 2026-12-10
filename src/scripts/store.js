@@ -70,6 +70,8 @@ class Store {
     const before = JSON.stringify(this.cart);
     this.cart = this.cart
       .filter((i) => isAvailable(findProductBySlugOrId(i.productId || i.id)))
+      // One copy per e-book: an older saved bag could hold the same book twice under two variant labels.
+      .filter((i, idx, all) => all.findIndex((j) => String(j.productId || j.id) === String(i.productId || i.id)) === idx)
       .map((i) => {
         const p = findProductBySlugOrId(i.productId || i.id);
         return { ...i, name: p.name, price: p.price, originalPrice: p.originalPrice ?? null, image: p.thumb || (p.images && p.images[0]) || i.image };
@@ -98,7 +100,8 @@ class Store {
       }
     }
 
-    const existingIndex = this.cart.findIndex(item => item.cartItemId === cartItemId);
+    // One copy per e-book, whatever the variant label (the server also sells one copy per book).
+    const existingIndex = this.cart.findIndex(item => item.cartItemId === cartItemId || String(item.productId || item.id) === String(product.id));
 
     if (existingIndex > -1) {
       // Digital products are single-license: lock quantity to 1

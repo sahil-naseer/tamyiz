@@ -490,3 +490,14 @@ Rule: one message and one main action per screen, fewer boxes, one accent (yello
   `totalINR` differs from the screen, shows the real total, and lets a second try at that total go ahead. Tests:
   `tests/coupon-refresh.test.js` (`npm test` 94 of 94). Prices on home, /editions, a book page and checkout checked
   against the catalogue (bundle 2 books: 982 → 786 on screen and server).
+- Full site check (10 Dec 2026, live, after the coupon fix): all 20 sitemap pages, every link, image and script load
+  (no 404s except the intended /nope 404); no console errors; nothing wider than the screen at 375px or 1024px;
+  Lighthouse mobile on 8 pages: accessibility, best practices and SEO 100 (checkout's SEO 69 is its intended noindex),
+  performance 90–96, layout shift ≤ 0.03. Fixed the same day (tests in `tests/coupon-refresh.test.js`, 95 of 95):
+  - Search matched inside words ("ai" found "said", "again": 9 of 10 books); it now matches from the start of a word.
+  - Escape closed nothing (only the video pop-up); it now closes the pop-up, then the bag, then the phone menu.
+  - Menu and Bag buttons now have `aria-expanded` + `aria-controls` (`setExpanded()`); bag remove buttons name the book.
+  - The bag could hold one book twice under two variant labels (old saved bags) and show a "3+ books" discount the
+    server would not give; `addToCart` and `pruneUnavailable` now keep one copy per product id, like the server.
+  - Bag discount label now matches checkout ("Discount for 2 books (20%)"); the sample pop-up says "Free preview" and
+    "read Chapter 1 ... right away, free" instead of "curriculum architecture".

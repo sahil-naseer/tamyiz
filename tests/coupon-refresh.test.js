@@ -49,3 +49,21 @@ test('coupon refresh: network errors and rate limits keep the coupon (the server
   store.coupon = null;
   store.cart = [];
 });
+
+test('bag: one copy per e-book, even when an old saved bag has the same book under two variant labels', async () => {
+  const { products } = await import('../src/data/products.js');
+  store.showToast = () => {};
+  store.notify = () => {};
+  const p = { id: 'b1', slug: 'b1', name: 'Book', price: 432, available: true, images: [] };
+  products.splice(0, products.length, p);
+  store.coupon = null;
+  store.cart = [{ ...book, cartItemId: 'b1-PDF', variant: 'PDF' }];
+  store.addToCart(p, 'Standard', 1, null, null, { quiet: true });
+  assert.equal(store.cart.length, 1);
+  store.cart = [{ ...book, cartItemId: 'b1-PDF', variant: 'PDF' }, { ...book, cartItemId: 'b1-Standard', variant: 'Standard' }];
+  store.pruneUnavailable();
+  assert.equal(store.cart.length, 1);
+  assert.equal(store.getTotal(), 432);
+  products.splice(0, products.length);
+  store.cart = [];
+});

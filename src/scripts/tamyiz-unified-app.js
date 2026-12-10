@@ -37,6 +37,11 @@ export const escapeText = (v) =>
     .replace(/&(amp|lt|gt|quot|#39);/g, (_, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[e])
     .replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
+/** Tells screen readers whether the menu / bag a header button opens is open (aria-expanded). */
+const setExpanded = (action, open) => {
+  document.querySelectorAll(`header [data-action="${action}"]`).forEach((b) => b.setAttribute('aria-expanded', String(open)));
+};
+
 class TamyizUnifiedApp {
   constructor() {
     this.currentPage = 'home';
@@ -669,6 +674,13 @@ class TamyizUnifiedApp {
       const target = e.target;
       if (!(target instanceof Element)) return;
 
+      // Escape closes the top-most open layer: pop-up, then bag, then phone menu (10 Dec 2026: it did nothing).
+      if (e.key === 'Escape' && !e.defaultPrevented) {
+        if (document.getElementById('tamyiz-modal')?.classList.contains('active')) { e.preventDefault(); return this.closeModal(); }
+        if (document.getElementById('cart-drawer')?.classList.contains('active')) { e.preventDefault(); return this.closeCart(); }
+        if (document.getElementById('mobile-drawer')?.classList.contains('active')) { e.preventDefault(); return this.closeMobileMenu(); }
+      }
+
       if ((e.ctrlKey || e.altKey) && e.shiftKey && !e.metaKey && e.key && e.key.toLowerCase() === 'a') {
         const tag = (target.tagName || '').toUpperCase();
         if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && !target.isContentEditable) {
@@ -707,7 +719,7 @@ class TamyizUnifiedApp {
       <header class="tamyiz-header is-home-page" id="navbar">
         <div class="tamyiz-header-inner">
           <div class="tamyiz-header-left">
-            <button class="tamyiz-header-menu-btn" data-action="toggle-mobile-menu">
+            <button class="tamyiz-header-menu-btn" data-action="toggle-mobile-menu" aria-expanded="false" aria-controls="mobile-drawer">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
                 <line x1="3" y1="8" x2="21" y2="8"></line>
                 <line x1="3" y1="16" x2="21" y2="16"></line>
@@ -732,7 +744,7 @@ class TamyizUnifiedApp {
           </nav>
 
           <div class="tamyiz-header-right">
-            ${anyAvailable() ? `<button class="tamyiz-cart-btn" data-action="open-cart">
+            ${anyAvailable() ? `<button class="tamyiz-cart-btn" data-action="open-cart" aria-expanded="false" aria-controls="cart-drawer">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                 <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
                 <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -818,7 +830,7 @@ class TamyizUnifiedApp {
           </div>
 
           <div id="cart-bundle-row" style="display: none; justify-content: space-between; margin-bottom: 0.4rem; font-family: monospace; font-size: 0.78rem; text-transform: uppercase; color: #1E7B2E;">
-            <span id="cart-bundle-label">Bundle Savings (20% Off)</span>
+            <span id="cart-bundle-label">Discount for 2 books (20%)</span>
             <strong id="cart-bundle-val">-₹0</strong>
           </div>
 
@@ -1200,15 +1212,17 @@ class TamyizUnifiedApp {
 
     // 2. Filter by Search Query
     if (this.searchQuery) {
-      const q = this.searchQuery.toLowerCase();
+      // Match from the start of a word: "ai" finds "AI" but not "said" or "again" (10 Dec 2026: "ai" showed 9 of 10 books).
+      const word = new RegExp(`(^|[^\\p{L}\\p{N}])${this.searchQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'iu');
+      const has = (s) => typeof s === 'string' && word.test(s);
       list = list.filter(p => {
-        const inName = p.name.toLowerCase().includes(q);
-        const inDesc = p.description.toLowerCase().includes(q);
-        const inCat = p.category.toLowerCase().includes(q);
-        const inBadge = p.badge && p.badge.toLowerCase().includes(q);
-        const inTagline = p.tagline && p.tagline.toLowerCase().includes(q);
-        const inSpecs = p.specifications && p.specifications.some(s => s.value.toLowerCase().includes(q) || s.label.toLowerCase().includes(q));
-        const inToc = p.tableOfContents && p.tableOfContents.some(t => t.toLowerCase().includes(q));
+        const inName = has(p.name);
+        const inDesc = has(p.description);
+        const inCat = has(p.category);
+        const inBadge = has(p.badge);
+        const inTagline = has(p.tagline);
+        const inSpecs = Array.isArray(p.specifications) && p.specifications.some(s => has(s.value) || has(s.label));
+        const inToc = Array.isArray(p.tableOfContents) && p.tableOfContents.some(has);
         return inName || inDesc || inCat || inBadge || inTagline || inSpecs || inToc;
       });
     }
@@ -1541,6 +1555,7 @@ class TamyizUnifiedApp {
       backdrop.classList.add('active');
       this.setScrollLock(true);
       this.renderDrawerItems();
+      setExpanded('open-cart', true);
     }
   }
 
@@ -1551,6 +1566,7 @@ class TamyizUnifiedApp {
       drawer.classList.remove('active');
       backdrop.classList.remove('active');
       this.setScrollLock(false);
+      setExpanded('open-cart', false);
     }
   }
 
@@ -1601,7 +1617,7 @@ class TamyizUnifiedApp {
             ${item.originalPrice ? `<span style="font-size: 0.8rem; color: #888; text-decoration: line-through; margin-left: 0.4rem;">₹${item.originalPrice.toLocaleString('en-IN')}</span>` : ''}
           </div>
         </div>
-        <button class="tamyiz-cart-del" data-action="remove-from-bag" data-arg="${item.cartItemId}" title="Remove item from bag">✕</button>
+        <button class="tamyiz-cart-del" data-action="remove-from-bag" data-arg="${item.cartItemId}" title="Remove from bag" aria-label="Remove ${item.name} from bag">✕</button>
       </div>
     `).join('');
 
@@ -1627,7 +1643,7 @@ class TamyizUnifiedApp {
         bundleRow.style.display = 'flex';
         bundleVal.textContent = `-₹${bundleDisc.toLocaleString('en-IN')}`;
         if (bundleLabel) {
-          bundleLabel.textContent = store.cart.length >= 3 ? 'Bundle Savings (25% Off 3+)' : 'Bundle Savings (20% Off 2)';
+          bundleLabel.textContent = store.cart.length >= 3 ? 'Discount for 3+ books (25%)' : 'Discount for 2 books (20%)';
         }
       } else {
         bundleRow.style.display = 'none';
@@ -1970,6 +1986,7 @@ class TamyizUnifiedApp {
       drawer.classList.toggle('active', this.mobileMenuOpen);
       backdrop.classList.toggle('active', this.mobileMenuOpen);
       this.setScrollLock(this.mobileMenuOpen);
+      setExpanded('toggle-mobile-menu', this.mobileMenuOpen);
     }
   }
 
@@ -1981,6 +1998,7 @@ class TamyizUnifiedApp {
       drawer.classList.remove('active');
       backdrop.classList.remove('active');
       this.setScrollLock(false);
+      setExpanded('toggle-mobile-menu', false);
     }
   }
 
@@ -2061,13 +2079,13 @@ class TamyizUnifiedApp {
       <div class="tamyiz-sample-capture-card" style="padding: 1.5rem 1rem; max-width: 480px; margin: 0 auto; text-align: left;">
         <div style="margin-bottom: 1.25rem;">
           <span style="display: inline-block; font-family: var(--font-sub); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-red-ink); margin-bottom: 0.35rem;">
-            Complimentary Preview
+            Free preview
           </span>
           <h3 style="font-family: var(--font-head); font-weight: 700; font-size: 1.35rem; line-height: 1.25; margin: 0 0 0.5rem; color: #0B0B0B;">
             Read Free Sample (Chapter 1)
           </h3>
           <p style="font-size: 0.88rem; color: #5E5E59; line-height: 1.5; margin: 0;">
-            Enter your email to unlock the complete Chapter 1 excerpt and curriculum architecture of <strong>${product.name}</strong> instantly.
+            Enter your email to read Chapter 1 of <strong>${product.name}</strong> right away, free.
           </p>
         </div>
 
