@@ -466,3 +466,18 @@ Rule: one message and one main action per screen, fewer boxes, one accent (yello
 - Lighthouse mobile on the LIVE site after all of the above (25 Nov 2026): home perf 97, /editions 91, a book page 95,
   /atelier 95, /philosophy 96; accessibility, best practices and SEO 100 on all five; layout shift 0 everywhere.
   (Home was 92 on 14 Nov.) Don't ship below this.
+
+## Security audit (10 Dec 2026, branch `fix/site-audit-dec10`)
+
+- `npm audit` found 3 high (dev-only): `ws` < 8.23 (pong DoS, GHSA-37g9-w4hg-h9qr) via `wrangler` → `miniflare`.
+  Fixed with `npm audit fix` (wrangler 4.172.1, ws 8.23.1): `npm audit` 0, `npm test` 91 of 91, build and
+  `wrangler pages functions build` OK. npm now holds back install scripts (workerd, fsevents): run
+  `npm install-scripts approve workerd` if `npm run cf:dev` fails locally.
+- Live checks passed on https://tamyiz.pages.dev: security headers and CSP (no `'unsafe-inline'` scripts), HSTS; /api
+  responses sandboxed with CORP; no CORS for other sites; `/.env`, `/.dev.vars`, `/.git/config` 404; every
+  `/api/admin/*` route 401 without login (also POST); forged download link 403; forged payment signature refused.
+  Cloudflare secrets present: TAMYIZ_ADMIN_PASSWORD, ADMIN_SESSION_SECRET, ADMIN_OTP_EMAIL (2FA on), DOWNLOAD_SECRET,
+  RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET, BREVO_API_KEY, CF_API_TOKEN. Razorpay keys take priority over sandbox.
+- The "secret entrances" to /admin (`17e3cff`: Alt-click logo, Ctrl/Alt+Shift+A, triple-tap footer) only open the
+  login page; they are convenience, not protection. Security stays server-side (password + email code).
+- Still open (unchanged): Cloudflare WAF rate-limit rules and own email domain (SPF/DKIM/DMARC) need a custom domain.
