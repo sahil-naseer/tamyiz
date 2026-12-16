@@ -14,7 +14,7 @@
     "css:overridden": "node scripts/prune-overridden-css.mjs"
   },
   "devDependencies": {
-    "vite": "^8.3.4",
+    "vite": "^8.3.7",
     "wrangler": "^4.152.0"
   },
   "dependencies": {
