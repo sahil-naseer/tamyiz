@@ -1,6 +1,8 @@
-<p align="center">
-  <a href="https://tamyiz.pages.dev"><img src=".github/readme/hero.svg" width="100%" alt="TAMYIZ. Learn to tell the difference. Short, practical e-books for beginners." /></a>
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/header-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset=".github/readme/header-light.svg" />
+  <img src=".github/readme/header-light.svg" width="100%" alt="TAMYIZ: Short, practical e-books for beginners. Learn to tell the difference." />
+</picture>
 
 <p align="center">
   <a href="https://tamyiz.pages.dev"><img src="https://img.shields.io/badge/VISIT_THE_SHOP-tamyiz.pages.dev-FFD60A?style=for-the-badge&labelColor=111111" alt="Visit the shop: tamyiz.pages.dev" /></a>
